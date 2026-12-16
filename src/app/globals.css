@@ -221,6 +221,17 @@ body {
   opacity: 1;
 }
 
+/* Chrome paints autofilled fields blue-grey and ignores background-color there;
+   a huge background transition delay keeps the field transparent instead. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-text);
+  caret-color: var(--color-accent);
+  transition: background-color 9999s ease-out 0s;
+}
+
 /* --------------------------------------------------------- scrollbar -- */
 
 /* Chrome and Safari: a slim mint pill floating on the page colour. */
