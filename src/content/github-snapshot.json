@@ -1,154 +1,119 @@
 {
-  "capturedAt": "2026-07-21",
-  "source": "GitHub REST API v3 (unauthenticated), verified against repository contents",
-  "profile": {
-    "login": "xdziuba",
-    "name": "Paweł Dziuba",
-    "url": "https://github.com/xdziuba",
-    "createdAt": "2023-10-04",
-    "publicRepos": 18,
-    "ownedRepos": 15,
-    "forkedRepos": 3
-  },
-  "languages": [
-    {
-      "name": "TypeScript",
-      "bytes": 506234,
-      "share": 50.6
-    },
-    {
-      "name": "C#",
-      "bytes": 153406,
-      "share": 15.3
-    },
-    {
-      "name": "Jupyter Notebook",
-      "bytes": 101653,
-      "share": 10.2
-    },
-    {
-      "name": "JavaScript",
-      "bytes": 83912,
-      "share": 8.4
-    },
-    {
-      "name": "SCSS",
-      "bytes": 49540,
-      "share": 5
-    },
-    {
-      "name": "Python",
-      "bytes": 27597,
-      "share": 2.8
-    },
-    {
-      "name": "TSQL",
-      "bytes": 23393,
-      "share": 2.3
-    },
-    {
-      "name": "HTML",
-      "bytes": 22174,
-      "share": 2.2
-    },
-    {
-      "name": "CSS",
-      "bytes": 18759,
-      "share": 1.9
-    },
-    {
-      "name": "Vue",
-      "bytes": 10010,
-      "share": 1
-    }
-  ],
-  "languageNote": "Measured in bytes across original (non-fork) repositories. Excludes PanTadeusz, a static site publishing ~762 KB of public-domain poetry, whose HTML volume would otherwise outweigh every other repository combined.",
+  "capturedAt": "2026-12-16",
   "repos": [
     {
-      "name": "xdziuba",
-      "url": "https://github.com/xdziuba/xdziuba",
-      "language": null,
+      "name": "ayot-player",
+      "description": "Nieoficjalny odtwarzacz telewizji na żywo dla Android TV, obsługiwany pilotem",
+      "url": "https://github.com/xdziuba/ayot-player",
+      "language": "JavaScript",
       "stars": 0,
-      "forks": 0,
-      "isFork": false,
-      "defaultBranch": "main",
-      "createdAt": "2023-10-04",
-      "updatedAt": "2026-07-21",
+      "pushedAt": "2026-12-16",
       "topics": [
-        "config",
-        "github-config"
+        "android-tv",
+        "epg",
+        "google-tv",
+        "live-tv",
+        "polska",
+        "shaka-player",
+        "telewizja",
+        "toya",
+        "toya-go",
+        "tv-player"
       ]
     },
     {
-      "name": "portfolio",
-      "url": "https://github.com/xdziuba/portfolio",
-      "language": null,
+      "name": "mortal-t1-lightrom",
+      "description": "De-bloated, de-spoofed Google TV firmware for the 'Mortal T1' RK3518/RK3528 Android TV box (AIC8800). Fixes faked RAM, removes silent installer & bloat, adds SmartTube + HDMI-CEC.",
+      "url": "https://github.com/xdziuba/mortal-t1-lightrom",
+      "language": "Java",
+      "stars": 1,
+      "pushedAt": "2026-12-14",
+      "topics": [
+        "aic8800",
+        "android-tv",
+        "custom-rom",
+        "google-tv",
+        "mortal-t1",
+        "rk3518",
+        "rk3528",
+        "rockchip"
+      ]
+    },
+    {
+      "name": "prism-browser",
+      "description": "A modern Chromium-based browser for developers, with native AI assistance, powerful built-in dev tools, and a clean glassmorphism UI.",
+      "url": "https://github.com/xdziuba/prism-browser",
+      "language": "JavaScript",
       "stars": 0,
-      "forks": 0,
-      "isFork": false,
-      "defaultBranch": "main",
-      "createdAt": "2026-07-21",
-      "updatedAt": "2026-07-21",
+      "pushedAt": "2026-11-04",
+      "topics": [
+        "agentic-ai",
+        "chromium",
+        "chromium-browser",
+        "developer-tools"
+      ]
+    },
+    {
+      "name": "raspi-gpt-companion",
+      "description": "Real-time AI companion robot powered by GPT, with voice, vision, memory, and Raspberry Pi control.",
+      "url": "https://github.com/xdziuba/raspi-gpt-companion",
+      "language": "Python",
+      "stars": 0,
+      "pushedAt": "2026-07-29",
       "topics": []
     },
     {
       "name": "LumaShell",
+      "description": "LumaShell is a fast, customizable Electron-based terminal for Windows with SSH, serial communication, plugins, and built-in AI agent support.",
       "url": "https://github.com/xdziuba/LumaShell",
       "language": "TypeScript",
       "stars": 0,
-      "forks": 0,
-      "isFork": false,
-      "defaultBranch": "main",
-      "createdAt": "2026-07-16",
-      "updatedAt": "2026-07-19",
+      "pushedAt": "2026-07-22",
+      "topics": []
+    },
+    {
+      "name": "portfolio",
+      "description": "Modern, highly responsive and interactive portfolio website",
+      "url": "https://github.com/xdziuba/portfolio",
+      "language": "TypeScript",
+      "stars": 0,
+      "pushedAt": "2026-07-21",
       "topics": []
     },
     {
       "name": "GeoPic",
+      "description": "GeoPic to prosta, mobilna aplikacja społecznościowa typu PWA umożliwiająca użytkownikom dodawanie zdjęć wraz z automatycznie zapisaną lokalizacją GPS miejsca wykonania fotografii. Użytkownicy mogą przeglądać posty innych osób, a także lajkować i komentować publikacje.",
       "url": "https://github.com/xdziuba/GeoPic",
       "language": "HTML",
       "stars": 0,
-      "forks": 0,
-      "isFork": false,
-      "defaultBranch": "main",
-      "createdAt": "2026-04-30",
-      "updatedAt": "2026-05-09",
+      "pushedAt": "2026-05-09",
       "topics": []
     },
     {
       "name": "PWA",
+      "description": "Progressive Web App Project",
       "url": "https://github.com/xdziuba/PWA",
       "language": "JavaScript",
       "stars": 0,
-      "forks": 0,
-      "isFork": false,
-      "defaultBranch": "main",
-      "createdAt": "2026-04-11",
-      "updatedAt": "2026-04-19",
+      "pushedAt": "2026-04-19",
       "topics": []
     },
     {
       "name": "zaawansowane-bazy-danych",
+      "description": null,
       "url": "https://github.com/xdziuba/zaawansowane-bazy-danych",
       "language": "TSQL",
       "stars": 0,
-      "forks": 0,
-      "isFork": false,
-      "defaultBranch": "master",
-      "createdAt": "2025-12-17",
-      "updatedAt": "2026-01-22",
+      "pushedAt": "2026-01-22",
       "topics": []
     },
     {
       "name": "what2buy",
+      "description": "What2Buy is an AI-powered web application that helps users find and compare the best product offers across multiple marketplaces simultaneously. The project was created as part of a bachelor's thesis and presents a modern full-stack architecture",
       "url": "https://github.com/xdziuba/what2buy",
       "language": "JavaScript",
       "stars": 1,
-      "forks": 0,
-      "isFork": false,
-      "defaultBranch": "main",
-      "createdAt": "2025-10-12",
-      "updatedAt": "2026-01-12",
+      "pushedAt": "2026-01-12",
       "topics": [
         "axios",
         "brightdata",
@@ -172,135 +137,75 @@
       ]
     },
     {
-      "name": "piu-labs",
-      "url": "https://github.com/xdziuba/piu-labs",
-      "language": "CSS",
-      "stars": 0,
-      "forks": 0,
-      "isFork": true,
-      "defaultBranch": "main",
-      "createdAt": "2025-10-20",
-      "updatedAt": "2025-12-11",
-      "topics": []
-    },
-    {
       "name": "CarPartsEShop",
+      "description": "PP4 Project",
       "url": "https://github.com/xdziuba/CarPartsEShop",
       "language": "C#",
       "stars": 0,
-      "forks": 0,
-      "isFork": false,
-      "defaultBranch": "master",
-      "createdAt": "2025-06-06",
-      "updatedAt": "2025-06-20",
+      "pushedAt": "2025-06-20",
       "topics": []
     },
     {
       "name": "EShopService",
+      "description": null,
       "url": "https://github.com/xdziuba/EShopService",
       "language": "C#",
       "stars": 0,
-      "forks": 0,
-      "isFork": false,
-      "defaultBranch": "master",
-      "createdAt": "2025-03-26",
-      "updatedAt": "2025-05-28",
+      "pushedAt": "2025-05-28",
       "topics": []
     },
     {
       "name": "PP-Simulator",
+      "description": null,
       "url": "https://github.com/xdziuba/PP-Simulator",
       "language": "C#",
       "stars": 0,
-      "forks": 0,
-      "isFork": false,
-      "defaultBranch": "master",
-      "createdAt": "2024-12-12",
-      "updatedAt": "2025-01-19",
-      "topics": []
-    },
-    {
-      "name": "PP-Types",
-      "url": "https://github.com/xdziuba/PP-Types",
-      "language": "C#",
-      "stars": 0,
-      "forks": 0,
-      "isFork": true,
-      "defaultBranch": "master",
-      "createdAt": "2024-11-28",
-      "updatedAt": "2024-11-28",
+      "pushedAt": "2025-01-19",
       "topics": []
     },
     {
       "name": "PP-Calculator",
+      "description": null,
       "url": "https://github.com/xdziuba/PP-Calculator",
       "language": "C#",
       "stars": 0,
-      "forks": 0,
-      "isFork": false,
-      "defaultBranch": "master",
-      "createdAt": "2024-11-19",
-      "updatedAt": "2024-11-19",
+      "pushedAt": "2024-11-19",
       "topics": []
     },
     {
       "name": "CeneoScraperN11",
+      "description": null,
       "url": "https://github.com/xdziuba/CeneoScraperN11",
       "language": "Jupyter Notebook",
       "stars": 0,
-      "forks": 0,
-      "isFork": false,
-      "defaultBranch": "main",
-      "createdAt": "2024-04-20",
-      "updatedAt": "2024-06-09",
+      "pushedAt": "2024-06-09",
       "topics": []
     },
     {
       "name": "PyRadio",
+      "description": "Simple radio stream player written in Python mainly using DearPyGUI and python-mpv libs.",
       "url": "https://github.com/xdziuba/PyRadio",
       "language": "Python",
       "stars": 0,
-      "forks": 0,
-      "isFork": false,
-      "defaultBranch": "main",
-      "createdAt": "2024-04-21",
-      "updatedAt": "2024-06-08",
+      "pushedAt": "2024-06-08",
       "topics": []
     },
     {
       "name": "Simple-MRP-System",
+      "description": "Example MRP system written in Python using NiceGui 😎",
       "url": "https://github.com/xdziuba/Simple-MRP-System",
       "language": "Python",
       "stars": 2,
-      "forks": 0,
-      "isFork": false,
-      "defaultBranch": "main",
-      "createdAt": "2024-04-25",
-      "updatedAt": "2024-04-26",
+      "pushedAt": "2024-04-26",
       "topics": []
     },
     {
       "name": "PanTadeusz",
+      "description": null,
       "url": "https://github.com/xdziuba/PanTadeusz",
       "language": "HTML",
       "stars": 0,
-      "forks": 0,
-      "isFork": false,
-      "defaultBranch": "main",
-      "createdAt": "2024-03-01",
-      "updatedAt": "2024-03-23",
-      "topics": []
-    },
-    {
-      "name": "pp1",
-      "url": "https://github.com/xdziuba/pp1",
-      "language": null,
-      "stars": 0,
-      "forks": 0,
-      "isFork": true,
-      "defaultBranch": "master",
-      "createdAt": "2023-10-28",
-      "updatedAt": "2023-10-27",
+      "pushedAt": "2024-03-23",
       "topics": []
     }
   ]

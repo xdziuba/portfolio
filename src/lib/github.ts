@@ -1,122 +1,121 @@
 import snapshot from "@/content/github-snapshot.json";
 
 /**
- * GitHub data layer.
+ * Public GitHub data for the page.
  *
- * The checked-in snapshot is the source of truth, so the site renders complete
- * content with no network access, no token, and no rate limit to hit. If a
- * GITHUB_TOKEN is present at build time we opportunistically refresh only the two
- * fields that actually drift — star count and last push date — and fall back to the
- * snapshot on any failure. The site can never render empty because GitHub is down.
+ * Fetched on the server and cached by Next for an hour (ISR), so at most one
+ * request per hour reaches the API — well inside the unauthenticated 60/h limit.
+ * Anything wrong with the response falls back to the checked-in snapshot: the
+ * page must never render an empty repository list because GitHub is down.
  */
 
-export type LanguageShare = {
-  readonly name: string;
-  readonly bytes: number;
-  readonly share: number;
-};
+export const GITHUB_LOGIN = "xdziuba";
+const REVALIDATE_SECONDS = 3600;
+const TIMEOUT_MS = 4000;
 
-export type RepoStat = {
+export type Repo = {
   readonly name: string;
+  readonly description: string | null;
   readonly url: string;
   readonly language: string | null;
   readonly stars: number;
-  readonly forks: number;
-  readonly isFork: boolean;
-  readonly defaultBranch: string;
-  readonly createdAt: string;
-  readonly updatedAt: string;
+  /** YYYY-MM-DD */
+  readonly pushedAt: string;
   readonly topics: readonly string[];
 };
 
-export type GithubSnapshot = {
-  readonly capturedAt: string;
-  readonly source: string;
-  readonly profile: {
-    readonly login: string;
-    readonly name: string;
-    readonly url: string;
-    readonly createdAt: string;
-    readonly publicRepos: number;
-    readonly ownedRepos: number;
-    readonly forkedRepos: number;
-  };
+export type LanguageShare = { readonly name: string; readonly count: number; readonly share: number };
+
+export type GithubData = {
+  readonly repos: readonly Repo[];
   readonly languages: readonly LanguageShare[];
-  readonly languageNote: string;
-  readonly repos: readonly RepoStat[];
+  readonly isLive: boolean;
+  readonly capturedAt: string;
 };
 
-const SNAPSHOT = snapshot as GithubSnapshot;
+/** Map the REST list to public, non-fork repos, newest push first. Null if the body is not a list. */
+export function toRepos(body: unknown): Repo[] | null {
+  if (!Array.isArray(body)) return null;
 
-/** Shape of the single GitHub REST field set we refresh. Everything else is editorial. */
-type LiveRepo = { name: string; stargazers_count: number; pushed_at: string };
+  return body
+    .flatMap((entry): Repo[] => {
+      if (typeof entry !== "object" || entry === null) return [];
+      const r = entry as Record<string, unknown>;
+      if (
+        typeof r.name !== "string" ||
+        typeof r.html_url !== "string" ||
+        typeof r.pushed_at !== "string" ||
+        typeof r.stargazers_count !== "number" ||
+        r.fork !== false ||
+        r.private === true ||
+        // The profile README repo is configuration, not a project.
+        r.name === GITHUB_LOGIN
+      ) {
+        return [];
+      }
+      return [
+        {
+          name: r.name,
+          description: typeof r.description === "string" ? r.description : null,
+          url: r.html_url,
+          language: typeof r.language === "string" ? r.language : null,
+          stars: r.stargazers_count,
+          pushedAt: r.pushed_at.slice(0, 10),
+          topics: Array.isArray(r.topics) ? r.topics.filter((t): t is string => typeof t === "string") : [],
+        },
+      ];
+    })
+    .sort((a, b) => b.pushedAt.localeCompare(a.pushedAt));
+}
 
-const REQUEST_TIMEOUT_MS = 4000;
+/** Share of repositories by primary language. Repos without one count as "Other". */
+export function languageShare(repos: readonly Repo[]): LanguageShare[] {
+  const counts = new Map<string, number>();
+  for (const repo of repos) {
+    const name = repo.language ?? "Other";
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  return [...counts]
+    .map(([name, count]) => ({ name, count, share: Math.round((count / repos.length) * 1000) / 10 }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
 
-/**
- * Fetch live repo stats. Returns null on any problem — a missing token, a timeout,
- * a rate limit, a non-200, or a malformed body. Callers must treat null as "use the
- * snapshot", never as an error worth surfacing to a visitor.
- */
-async function fetchLiveRepos(): Promise<readonly LiveRepo[] | null> {
+const SNAPSHOT_REPOS = snapshot.repos as Repo[];
+
+function fromSnapshot(): GithubData {
+  return {
+    repos: SNAPSHOT_REPOS,
+    languages: languageShare(SNAPSHOT_REPOS),
+    isLive: false,
+    capturedAt: snapshot.capturedAt,
+  };
+}
+
+export async function getGithubData(): Promise<GithubData> {
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "portfolio-site",
+  };
   const token = process.env.GITHUB_TOKEN;
-  if (!token) return null;
+  if (token) headers.Authorization = `Bearer ${token}`;
 
   try {
     const res = await fetch(
-      `https://api.github.com/users/${SNAPSHOT.profile.login}/repos?per_page=100`,
-      {
-        headers: {
-          Accept: "application/vnd.github+json",
-          Authorization: `Bearer ${token}`,
-          "User-Agent": `${SNAPSHOT.profile.login}-portfolio`,
-        },
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-        // Revalidate hourly; the snapshot means a stale value is never a broken page.
-        next: { revalidate: 3600 },
-      },
+      `https://api.github.com/users/${GITHUB_LOGIN}/repos?per_page=100&type=owner&sort=pushed`,
+      { headers, signal: AbortSignal.timeout(TIMEOUT_MS), next: { revalidate: REVALIDATE_SECONDS } },
     );
+    if (!res.ok) return fromSnapshot();
 
-    if (!res.ok) return null;
+    const repos = toRepos(await res.json());
+    if (!repos || repos.length === 0) return fromSnapshot();
 
-    const body: unknown = await res.json();
-    if (!Array.isArray(body)) return null;
-
-    return body.flatMap((entry): LiveRepo[] => {
-      if (typeof entry !== "object" || entry === null) return [];
-      const { name, stargazers_count, pushed_at } = entry as Record<string, unknown>;
-      if (typeof name !== "string" || typeof stargazers_count !== "number" || typeof pushed_at !== "string") {
-        return [];
-      }
-      return [{ name, stargazers_count, pushed_at }];
-    });
+    return {
+      repos,
+      languages: languageShare(repos),
+      isLive: true,
+      capturedAt: new Date().toISOString().slice(0, 10),
+    };
   } catch {
-    // Network error, timeout, or invalid JSON. The snapshot covers us.
-    return null;
+    return fromSnapshot();
   }
-}
-
-export type GithubData = GithubSnapshot & {
-  /** True when the numbers below came from the live API rather than the snapshot. */
-  readonly isLive: boolean;
-};
-
-/** Snapshot merged with live values where available. Never throws. */
-export async function getGithubData(): Promise<GithubData> {
-  const live = await fetchLiveRepos();
-  if (!live) return { ...SNAPSHOT, isLive: false };
-
-  const byName = new Map(live.map((r) => [r.name, r]));
-  const repos = SNAPSHOT.repos.map((repo) => {
-    const fresh = byName.get(repo.name);
-    if (!fresh) return repo;
-    return { ...repo, stars: fresh.stargazers_count, updatedAt: fresh.pushed_at.slice(0, 10) };
-  });
-
-  return { ...SNAPSHOT, repos, isLive: true };
-}
-
-/** Look up one repository's stats by name. Undefined when it is not in the snapshot. */
-export function findRepo(data: GithubData, name: string): RepoStat | undefined {
-  return data.repos.find((r) => r.name === name);
 }
