@@ -5,6 +5,7 @@ import { TerminalWindow, X } from "@phosphor-icons/react";
 import { complete, runCommand } from "@/lib/commands";
 import { PROJECT_SLUGS } from "@/content/projects";
 import { OPEN_EVENT, REPLAY_EVENT } from "@/lib/intro";
+import { scrollToSection as scrollTo } from "@/lib/scroll";
 
 type Line = { kind: "in" | "out"; text: string };
 const MAX_LINES = 8;
@@ -38,12 +39,6 @@ export function Prompt() {
 
     const action = runCommand(input, PROJECT_SLUGS);
     const echo: Line = { kind: "in", text: input };
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const scrollTo = (id: string) => {
-      document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-      history.replaceState(null, "", id === "top" ? location.pathname : `#${id}`);
-    };
-
     switch (action.type) {
       case "none":
         return;

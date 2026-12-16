@@ -13,24 +13,26 @@ const MODEL = "/models/monolith.glb";
 
 /** Camera stops, one per section in page order: [position, look-at]. */
 const STOPS: [THREE.Vector3Tuple, THREE.Vector3Tuple][] = [
-  [[0.4, 0.1, 7.2], [1.2, 0, 0]], // top: monolith sits to the right of the hero text
-  [[-3.2, 1.2, 6.2], [0, 0, 0]], // projects
-  [[3.4, -1.1, 6.6], [0, 0, 0]], // repos
-  [[0.2, 3.2, 5.6], [0, 0, 0]], // stack
-  [[-2.4, -1.6, 5.2], [0, 0.2, 0]], // about
-  [[0, 0.2, 8.6], [0, 0, 0]], // contact
+  [[-0.6, 0.2, 8.2], [-2.6, 0, 0]], // top: monolith in the right half, beside the hero panel
+  [[-3.6, 1.4, 7.6], [0.6, 0, 0]], // projects
+  [[3.8, -1.2, 8], [-0.4, 0, 0]], // repos
+  [[0.4, 3.6, 7.2], [0, 0, 0]], // stack
+  [[-2.8, -1.8, 7], [0, 0.2, 0]], // about
+  [[0, 0.2, 10], [0, 0, 0]], // contact
 ];
 
-const tmpPos = new THREE.Vector3();
-const tmpLook = new THREE.Vector3();
+// Scratch vectors: `sample` writes into caller-owned vectors and only reads these.
+const nextPos = new THREE.Vector3();
+const nextLook = new THREE.Vector3();
+const wantLook = new THREE.Vector3();
 
 function sample(progress: number, pos: THREE.Vector3, look: THREE.Vector3) {
   const t = Math.min(STOPS.length - 1, Math.max(0, progress * (STOPS.length - 1)));
   const i = Math.min(STOPS.length - 2, Math.floor(t));
   const f = THREE.MathUtils.smootherstep(t - i, 0, 1);
   const [a, b] = [STOPS[i]!, STOPS[i + 1]!];
-  pos.fromArray(a[0]).lerp(tmpPos.fromArray(b[0]), f);
-  look.fromArray(a[1]).lerp(tmpLook.fromArray(b[1]), f);
+  pos.fromArray(a[0]).lerp(nextPos.fromArray(b[0]), f);
+  look.fromArray(a[1]).lerp(nextLook.fromArray(b[1]), f);
 }
 
 function Monolith() {
@@ -97,12 +99,17 @@ function Monolith() {
       k.obj.rotation.set(k.rot.x + Math.sin(t * 0.3 + k.phase) * 0.15, k.rot.y + t * 0.12, k.rot.z);
     }
 
+    // Full strength beside the hero; an ambient glow once panels sit on top of it.
+    const hero = 1 - Math.min(1, scrollY / innerHeight);
+    const opacity = (0.3 + 0.7 * hero).toFixed(2);
+    if (state.gl.domElement.style.opacity !== opacity) state.gl.domElement.style.opacity = opacity;
+
     const camera = state.camera;
-    sample(scroll.current, want, tmpLook);
+    sample(scroll.current, want, wantLook);
     camera.position.x = THREE.MathUtils.damp(camera.position.x, want.x, 2.5, delta);
     camera.position.y = THREE.MathUtils.damp(camera.position.y, want.y, 2.5, delta);
     camera.position.z = THREE.MathUtils.damp(camera.position.z, want.z, 2.5, delta);
-    look.lerp(tmpLook, 1 - Math.exp(-2.5 * delta));
+    look.lerp(wantLook, 1 - Math.exp(-2.5 * delta));
     camera.lookAt(look);
   });
 

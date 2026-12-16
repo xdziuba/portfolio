@@ -54,10 +54,13 @@ body {
   color: #fff;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-  border-radius: 4px;
+/* In the base layer so a utility (e.g. on the prompt input) can override it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
 }
 
 /* Faint grid behind everything, fading towards the edges. */
@@ -78,9 +81,11 @@ body {
    Never nest two of these: stacked backdrop-filters stall the compositor. */
 
 .glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+  /* Dark tint under the sheen keeps body text readable over bright 3D shapes. */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015)),
+    rgba(12, 12, 14, 0.55);
   backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
   border: 1px solid var(--color-line);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.12),

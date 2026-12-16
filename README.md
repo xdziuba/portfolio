@@ -1,16 +1,17 @@
 # Paweł Dziuba — portfolio
 
-A single-page developer portfolio built around one idea taken from the repositories
-it documents: every substantial project here turns something unstructured into
-something typed and checkable. A plain-language question becomes comparable offers,
-a GPS fix becomes an address, a byte stream becomes a rendered terminal. The site
-states that as **signal in, structure out**, and the interactive hero is a literal
-diagram of it — a core that receives, transforms and transmits.
+A single-page developer portfolio themed as a modern terminal with light glass.
+A first visit opens with a short boot sequence (a command types itself, a log
+prints, the log collapses into a line of light that opens into the hero's glass
+window). Behind the content sits a 3D scene built in Blender: a glass monolith
+holding a terminal screen, orbited by glass keycaps, which follows the pointer and
+moves its camera as you scroll. A real command line is pinned to the bottom of the
+page (`help`, `cd stack`, `open lumashell`, Tab completion, history).
 
-Available in English and Polish at `/en` and `/pl`.
+English only, served at `/`. The old `/en` and `/pl` URLs redirect permanently.
 
 Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 ·
-Motion · React Three Fiber + drei.
+GSAP (ScrollTrigger, ScrollTo) · React Three Fiber + drei · Blender 5 · Phosphor Icons.
 
 ---
 
@@ -53,7 +54,7 @@ them.
 | `RESEND_API_KEY` | Delivering contact-form messages | Form validates input, then reports it is not configured |
 | `CONTACT_TO_EMAIL` | Where messages are delivered | As above |
 | `CONTACT_FROM_EMAIL` | Verified sender address | Defaults to Resend's onboarding sender |
-| `GITHUB_TOKEN` | Refreshing star counts at build time | Snapshot values are used |
+| `GITHUB_TOKEN` | Higher GitHub API rate limit | Unauthenticated requests (60/h), which hourly ISR stays well inside |
 
 No secret is ever exposed to the browser. Only `NEXT_PUBLIC_SITE_URL` is public,
 by definition.
@@ -188,117 +189,78 @@ Two things worth knowing before you deploy:
 
 ## How the content works
 
-Content is split by whether it can change between languages:
+- `src/content/site.ts`: all copy (hero, section titles, stack, about, contact
+  messages, footer).
+- `src/content/projects.ts`: the six featured projects. Every claim was checked
+  against the repository's README or source; each technical detail cites the file
+  it came from. Only public repositories appear on the site.
+- `src/lib/github.ts`: the repository list. The page fetches
+  `api.github.com/users/xdziuba/repos` on the server with `revalidate: 3600`, so it
+  is regenerated at most hourly (ISR). Forks, private repositories and the profile
+  README repo are filtered out. Any failure (timeout, rate limit, bad body, empty
+  list) falls back to `src/content/github-snapshot.json`, so the list never renders
+  empty.
 
-- **`src/content/projects.ts`** — locale-invariant facts: repository names, URLs,
-  dependency lists, dates, layout and visual choices, and the source file each
-  technical detail was read from.
-- **`src/content/github-snapshot.json`** — profile and repository metrics captured
-  from the GitHub REST API.
-- **`src/i18n/en.ts` and `src/i18n/pl.ts`** — everything a reader actually reads,
-  keyed by project slug and validated against the `Dictionary` type in
-  `src/i18n/types.ts`.
+`tests/unit/content.test.ts` enforces the rules mechanically: featured and
+"seen in" repositories must be public and in the snapshot, URLs are built from the
+repo name, every detail cites a source, and copy contains no emoji and no filler
+words.
 
-The split is the point: a translation can never silently change a URL, a stack
-entry or a date, because those live outside the dictionaries. And because project
-copy is keyed by slug in a `Record`, TypeScript refuses to compile a locale that
-forgets a project.
+## 3D assets
 
-Components never hardcode project information; they read facts from `projects.ts`
-and prose from the active dictionary. To change what the site says, change the
-content, not a component.
+`blender/build_scene.py` builds the whole scene from code and exports it, so the
+assets are reproducible:
 
-### Adding a language
+```bash
+blender -b -P blender/build_scene.py -- "$PWD"              # GLB + Cycles render
+blender -b -P blender/build_scene.py -- "$PWD" --no-render  # GLB only
+```
 
-1. Add the code to `LOCALES` and `LOCALE_META` in `src/i18n/config.ts`.
-2. Create `src/i18n/<code>.ts` exporting a `Dictionary`. The compiler will list
-   everything still missing.
-3. Register it in `src/i18n/dictionary.ts`.
-
-Routing, hreflang, the sitemap, the language switch and the per-locale Open Graph
-image all derive from `LOCALES`, so nothing else needs touching.
-
-### Why routed locales rather than a client-side toggle
-
-Each language is its own URL, statically prerendered, with `hreflang` alternates
-and its own sitemap entry — so both versions are indexable instead of one hiding
-behind a JavaScript state change. The switch is a pair of links, which means it
-works with JavaScript disabled and can be opened in a new tab. Server Actions stay
-language-agnostic by returning message *keys* that the client resolves through the
-active dictionary, so validation errors are never hardcoded in one language.
-
-### Why a snapshot instead of live API calls
-
-The snapshot means the page is complete with no token and cannot be emptied by a
-rate limit or an outage. `src/lib/github.ts` will opportunistically refresh star
-counts and last-push dates at build time *if* `GITHUB_TOKEN` is set, and falls back
-to the snapshot on a timeout, a non-200, a rate limit or a malformed body. The
-footer says which of the two the visitor is looking at.
-
-### Accuracy
-
-Every project claim was checked against repository source rather than READMEs.
-Where the two disagreed, the code won — LumaShell's README still describes it as a
-design-phase project while the repository ships v1.0.0 with 109 TypeScript files,
-so the site describes the code.
-
-Coursework is labelled as coursework, a thesis project as a thesis project, and a
-collaborator is credited by name. `tests/unit/content.test.ts` enforces some of
-this mechanically: every repository referenced must exist in the snapshot, every
-capability must cite real projects, every technical detail must cite a source file,
-and a list of marketing clichés must not appear in any copy.
+It writes `public/models/monolith.glb` (~150 KB, ~45 KB gzipped; no Draco, whose
+decoder would outweigh the mesh) and `blender/out/scene.png`, which is converted to
+`public/renders/scene.webp` for the static fallback. The R3F scene looks objects up
+by name (`Monolith`, `Screen`, `Cursor`, `Line_*`, `Key_*`), so keep those stable.
 
 ## Notable implementation details
 
-**The 3D hero** (`src/components/hero/`) is procedural — no models, no textures.
-It caps device pixel ratio, drops to a reduced geometry budget on coarse pointers
-and narrow viewports, hands resolution control to drei's `AdaptiveDpr` under load,
-and stops its render loop entirely when the tab is hidden or the hero scrolls out
-of view. If WebGL is missing it never mounts: `static-signal.tsx` draws the same
-composition in SVG, and that SVG is also what shows while the 3D chunk loads, so
-the hero communicates its idea before any WebGL arrives.
+**Intro.** A pre-paint inline script in `layout.tsx` sets `data-intro="pending"` on
+`<html>` only for a first visit in the session with motion allowed, so nobody else
+ever sees content hidden. The intro reads that attribute through
+`useSyncExternalStore`; any key or click jumps the timeline to its end. All content
+is server-rendered underneath, so crawlers and no-JS visitors get the full page.
 
-**Motion is guaranteed not to strand content.** Entry animations are server-rendered
-with their initial hidden state as an inline style, which means a visitor whose
-animations never run would see a blank page. Two CSS rules prevent that — one under
-`prefers-reduced-motion: reduce`, one inside `<noscript>` — both overriding the
-inline style with `!important`. This was not theoretical: measurement showed 39 of
-41 elements staying invisible for reduced-motion users before the rule existed.
-Both paths are covered by end-to-end tests.
+**3D scene.** Loaded with `next/dynamic` only after the intro finishes. Lit with
+drei `Lightformer`s, so no HDRI is fetched from a CDN. Glass uses three's native
+transmission (one shared pass) from the GLB's `KHR_materials_transmission`. It
+fades to an ambient 30% once panels sit over it. Phones, reduced motion, and
+machines where WebGL would run in software (`failIfMajorPerformanceCaveat`) get the
+Cycles render instead: compiling the glass shaders in software blocks the main
+thread for seconds.
 
-**Glass is used sparingly**, only where something genuinely floats over content: the
-navigation, the featured project's detail panel, and the interests panel. Where
-`backdrop-filter` is unsupported, those surfaces fall back to an opaque elevated
-colour rather than a washed-out box.
+**Motion.** `src/components/motion.tsx` drives reveals, typed commands and magnetic
+buttons from data attributes, so every section stays a Server Component. It only
+sets `from` states, so a failure leaves content visible. In-page anchors and the
+prompt scroll with GSAP ScrollTo rather than CSS `scroll-behavior: smooth`, which
+fights per-frame scroll updates.
 
-**The language chart is a labelled bar list, not a stacked categorical bar.** The
-site's palette is cold-only, and running it through a colour-vision validator gave
-ΔE 7.5 between its two blues for normal vision — below the usable floor. Colour
-therefore encodes magnitude through a single hue and identity always comes from
-text.
+**Glass.** One `.glass` surface (tint, blur, specular rim, hairline border) and a
+`.glass-inset` for surfaces inside it, never two stacked blurs. Without
+`backdrop-filter` it falls back to an opaque panel.
 
-## Accessibility
-
-Semantic landmarks and a single `h1`; a skip link ahead of the fixed navigation;
-visible focus rings that are never removed; a mobile menu that closes on `Escape`
-and returns focus to its trigger; touch targets at least 44×44; form fields with
-real labels, per-field errors and `aria-invalid`; and no information conveyed by
-colour, hover or 3D alone.
-
-Foreground colours were validated against the background with a contrast script
-before being adopted: body text 16.9:1, muted text 7.7:1, the faintest text 5.3:1,
-and the accent 11.1:1. The deep blue fails AA for text at 4.5:1, so it is used only
-for graphics.
+**Contact form.** The Server Action (`src/lib/actions/contact.ts`) is unchanged:
+zod validation, honeypot, Resend delivery, error keys resolved on the client. The
+fields are controlled, so a validation error no longer wipes what was typed.
 
 ## Tests
 
-- `tests/unit/github.test.ts` — snapshot fallback on timeout, rate limit, malformed
-  payload and missing token; live merge when a token works.
-- `tests/unit/content.test.ts` — content integrity and copy discipline.
-- `tests/e2e/portfolio.spec.ts` — rendering, structured data, no console errors, no
-  horizontal overflow at 320/375/768/1024/1440/1920, keyboard access, accessible
-  names, mobile navigation, reduced motion, rendering with JavaScript disabled, and
-  contact-form validation.
+- `tests/unit/github.test.ts`: filtering, sorting, language share, hourly
+  revalidate, token handling, snapshot fallback on every failure path.
+- `tests/unit/commands.test.ts`: the prompt's command parser and Tab completion.
+- `tests/unit/content.test.ts`: content integrity and copy discipline.
+- `tests/e2e/portfolio.spec.ts`: sections render with no console errors, old
+  locale URLs redirect, intro plays once and skips on a key, reduced motion shows
+  content with no intro, prompt navigation and `open`, contact validation keeps
+  input, no horizontal overflow at 320/768/1440.
 
 ## Licence
 

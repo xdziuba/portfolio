@@ -64,7 +64,7 @@ export default async function Home() {
       <SceneRoot />
       <SiteNav />
 
-      <main id="main">
+      <main id="main" tabIndex={-1} className="outline-none">
         <Hero github={github} />
         <TerminalPanel id="projects" path={p.path} command={p.command} title={p.title}>
           <Projects />

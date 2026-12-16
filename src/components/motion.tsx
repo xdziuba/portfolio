@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { onReady } from "@/lib/intro";
+import { scrollToSection } from "@/lib/scroll";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -80,6 +81,22 @@ export function Motion() {
     });
 
   });
+
+  // Every in-page #anchor scrolls through GSAP (see lib/scroll.ts for why not CSS).
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+      const id = a?.getAttribute("href")?.slice(1);
+      if (!id || !document.getElementById(id)) return;
+      e.preventDefault();
+      scrollToSection(id);
+      // Move focus for keyboard users, as a native anchor jump would.
+      if (id === "main") document.getElementById(id)?.focus({ preventScroll: true });
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
 
   // Magnetic buttons: event delegation, so new buttons (e.g. a swapped project) just work.
   useEffect(() => {

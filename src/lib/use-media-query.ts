@@ -38,7 +38,9 @@ function getWebglSupport(): boolean {
   if (webglSupport === undefined) {
     try {
       const canvas = document.createElement("canvas");
-      webglSupport = Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
+      // Software rendering (no GPU, blocklisted driver) counts as no WebGL: compiling
+      // the glass shaders there blocks the main thread for seconds.
+      webglSupport = Boolean(canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: true }));
     } catch {
       webglSupport = false;
     }
