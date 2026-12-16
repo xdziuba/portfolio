@@ -1,49 +1,55 @@
+import { ArrowUp, EnvelopeSimple, GithubLogo, InstagramLogo } from "@phosphor-icons/react/dist/ssr";
+import { FOOTER } from "@/content/site";
 import { PROFILE } from "@/content/projects";
-import type { Dictionary } from "@/i18n/types";
-import { Monogram } from "@/components/monogram";
 
-/**
- * Footer. Restrained by design.
- *
- * The closing line is the one place the signal metaphor is stated outright, as a
- * link status rather than a slogan. The year is computed at render time so it never
- * goes stale.
- */
-export function SiteFooter({ dict, isLive }: { dict: Dictionary; isLive: boolean }) {
+export function SiteFooter() {
   const year = new Date().getFullYear();
+  // Doubled so the -50% loop is seamless.
+  const ticker = [...FOOTER.ticker, ...FOOTER.ticker];
 
   return (
-    <footer className="border-t border-[var(--color-line)] py-10">
-      <div className="container-rail">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <Monogram className="h-7 w-7 shrink-0 text-muted" />
-            <div>
-              <p className="font-display text-[0.92rem] tracking-tight text-text">{PROFILE.name}</p>
-              <p className="font-mono text-[0.68rem] text-faint">© {year}</p>
-            </div>
-          </div>
+    <footer className="relative mt-16 overflow-hidden border-t border-line pb-36 sm:pb-28">
+      <div className="-rotate-2 scale-105 border-y border-line bg-white/[0.02] py-4" aria-hidden="true">
+        <div className="ticker-track flex w-max gap-10 text-sm tracking-[0.3em] text-muted uppercase">
+          {ticker.map((t, i) => (
+            <span key={i} className="flex items-center gap-10">
+              {t}
+              <span className="text-accent/60">+</span>
+            </span>
+          ))}
+        </div>
+      </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <a
-              href={PROFILE.githubUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="font-mono text-[0.76rem] text-muted transition-colors hover:text-accent"
-            >
-              github.com/{PROFILE.handle}
-              <span className="sr-only"> {dict.nav.newTab}</span>
-            </a>
-            <p className="font-mono text-[0.7rem] text-faint">{dict.footer.stackNote}</p>
-          </div>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-[-4vw] bottom-[-4vw] font-[family-name:var(--font-display)] text-[28vw] leading-none font-bold tracking-tighter text-white/[0.03] select-none"
+      >
+        {FOOTER.backdrop}
+      </span>
+
+      <div className="relative px-[var(--gutter)] pt-24 text-center">
+        <p className="display text-[clamp(2.75rem,9vw,7rem)]">{FOOTER.headline}</p>
+
+        <div className="mt-12 flex flex-wrap justify-center gap-3">
+          <a href="#contact" data-magnetic className="pill pill-primary">
+            <EnvelopeSimple size={18} aria-hidden="true" /> Write to me
+          </a>
+          <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer" data-magnetic className="pill">
+            <GithubLogo size={18} aria-hidden="true" /> GitHub
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+          <a href={PROFILE.instagramUrl} target="_blank" rel="noopener noreferrer" data-magnetic className="pill">
+            <InstagramLogo size={18} aria-hidden="true" /> Instagram
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
         </div>
 
-        {/* Link status, not a sign-off. */}
-        <div className="mt-8 flex items-center gap-3 border-t border-[var(--color-line)] pt-5">
-          <span aria-hidden className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent/70" />
-          <p className="font-mono text-[0.66rem] tracking-[0.14em] text-faint uppercase">
-            {isLive ? dict.footer.live : dict.footer.snapshot}
-          </p>
+        <div className="mx-auto mt-24 flex max-w-[var(--panel-max)] flex-col items-center justify-between gap-6 text-xs tracking-[0.15em] text-faint uppercase sm:flex-row">
+          <p>© {year} {PROFILE.name}</p>
+          <p className="rounded-full border border-line px-4 py-2 normal-case tracking-normal">{FOOTER.crafted}</p>
+          <a href="#top" data-magnetic aria-label="Back to top" className="icon-btn size-12">
+            <ArrowUp size={18} />
+          </a>
         </div>
       </div>
     </footer>

@@ -47,7 +47,7 @@ describe("toRepos", () => {
       raw({ name: "new", pushed_at: "2026-12-01T00:00:00Z" }),
     ]);
     expect(repos?.map((r) => r.name)).toEqual(["new", "old"]);
-    expect(repos?.[0].pushedAt).toBe("2026-12-01");
+    expect(repos?.[0]?.pushedAt).toBe("2026-12-01");
   });
 
   it("returns null for a body that is not a list", () => {
@@ -79,7 +79,7 @@ describe("getGithubData", () => {
 
     expect(data.isLive).toBe(true);
     expect(data.repos.map((r) => r.name)).toEqual(["LumaShell"]);
-    const init = fetchSpy.mock.calls[0][1];
+    const init = fetchSpy.mock.calls[0]![1];
     expect(init.next.revalidate).toBe(3600);
     expect(init.headers.Authorization).toBeUndefined();
   });
@@ -91,7 +91,7 @@ describe("getGithubData", () => {
 
     await getGithubData();
 
-    expect(fetchSpy.mock.calls[0][1].headers.Authorization).toBe("Bearer t");
+    expect(fetchSpy.mock.calls[0]![1].headers.Authorization).toBe("Bearer t");
   });
 
   it.each([

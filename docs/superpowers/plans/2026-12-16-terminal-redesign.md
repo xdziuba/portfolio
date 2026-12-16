@@ -18,6 +18,7 @@
 - Accent colour `#7cffc4` only for cursor, prompt, focus, status.
 - Every animation has a `prefers-reduced-motion` path that shows final state.
 - GLB ≤ 1.5 MB. Scene loads after first paint, never during the intro typing.
+- Icons: Phosphor only (`@phosphor-icons/react`); no emoji in UI or copy; drop `lucide-react`.
 - `npm run verify` passes at the end of every task that touches TS.
 
 ---

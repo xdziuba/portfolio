@@ -15,7 +15,7 @@ live public GitHub data. The contact form keeps its current Server Action unchan
   `/en` and `/pl` permanently redirect to `/`.
 - GitHub data: server fetch of public repos with `revalidate: 3600`; forks filtered out;
   on any failure the checked-in snapshot is used. Featured-project prose is curated by hand.
-- 3D: models built in local Blender 5.3, exported as Draco GLB, rendered in R3F. A Cycles
+- 3D: models built in local Blender 5.3, exported as GLB, rendered in R3F. A Cycles
   still of the same scene is the fallback for no-WebGL, small screens and reduced motion.
 - Motion: GSAP (+ `@gsap/react`, ScrollTrigger, SplitText) replaces `motion`.
 
@@ -65,6 +65,7 @@ name, `open <project>`, `github`, `clear`, `intro` (replays boot). Unknown input
 - One accent: phosphor mint `#7cffc4` for cursor, prompt, focus rings and status only.
 - Type: JetBrains Mono (terminal, labels, data); Space Grotesk heavy for display headings
   with a white→grey gradient. Both already loaded in `src/app/fonts.ts`.
+- Icons: Phosphor Icons only (`@phosphor-icons/react`, SSR import from `@phosphor-icons/react/dist/ssr` in server components). No emoji anywhere in UI or copy; `lucide-react` is removed.
 - Motion: typed headings, clip-path panel reveals, magnetic pill buttons, camera moves
   between sections on scroll, footer ticker. All gated by `prefers-reduced-motion`.
 
@@ -74,7 +75,7 @@ name, `open <project>`, `github`, `clear`, `intro` (replays boot). Unknown input
   block inside, surrounded by glass keycaps engraved `>`, `$`, `{}`, `~`, `/`.
 - R3F: `MeshTransmissionMaterial` for glass, environment lighting, pointer parallax and
   monolith tilt, camera path keyed to ScrollTrigger progress per section.
-- Budget: GLB ≤ 1.5 MB with Draco; loaded lazily after first paint; DPR capped at 1.5.
+- Budget: GLB ≤ 1.5 MB, no Draco (mesh is ~150 KB raw / ~45 KB gzipped, smaller than the decoder); loaded lazily after the intro; DPR capped at 1.5.
 - Fallback: `public/renders/scene.avif|webp` from Cycles.
 
 ## Architecture

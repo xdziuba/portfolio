@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import { DEFAULT_LOCALE } from "./src/i18n/config";
 
 /**
  * Security headers. These cost nothing at runtime and are what Lighthouse's
@@ -39,14 +38,9 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
 
-  /**
-   * The root layout lives in the [locale] segment because <html lang> depends on it,
-   * so `/` is not a route. A config redirect handles it without pulling in a proxy —
-   * one less runtime component for a fully static site. Temporary, not permanent:
-   * the default locale is a choice that may change.
-   */
+  // The site used to live at /en and /pl; keep old links and search results working.
   async redirects() {
-    return [{ source: "/", destination: `/${DEFAULT_LOCALE}`, permanent: false }];
+    return [{ source: "/:locale(en|pl)", destination: "/", permanent: true }];
   },
 };
 
