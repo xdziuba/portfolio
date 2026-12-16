@@ -34,7 +34,10 @@ function toDir(arg: string): string {
 }
 
 export function runCommand(input: string, slugs: readonly string[]): Action {
-  const [cmd = "", ...rest] = input.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  // "/projects" works like "projects", the way chat apps take commands; a bare "/" asks for help.
+  const trimmed = input.trim().toLowerCase();
+  if (trimmed === "/" || trimmed === "?") return { type: "print", lines: HELP };
+  const [cmd = "", ...rest] = trimmed.replace(/^\//, "").split(/\s+/).filter(Boolean);
   const arg = rest.join(" ");
 
   if (!cmd) return { type: "none" };

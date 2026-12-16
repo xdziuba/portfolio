@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { TerminalWindow, X } from "@phosphor-icons/react";
 import { complete, runCommand } from "@/lib/commands";
 import { PROJECT_SLUGS } from "@/content/projects";
-import { OPEN_EVENT, REPLAY_EVENT } from "@/lib/intro";
-import { scrollToSection as scrollTo } from "@/lib/scroll";
+import { COMMAND_EVENT, OPEN_EVENT, REPLAY_EVENT } from "@/lib/intro";
+import { isAutoScrolling, scrollToSection as scrollTo } from "@/lib/scroll";
 
 type Line = { kind: "in" | "out"; text: string };
 const MAX_LINES = 8;
@@ -17,6 +17,25 @@ export function Prompt() {
   const [lines, setLines] = useState<Line[]>([]);
   const past = useRef<string[]>([]);
   const cursor = useRef(-1);
+  // Collapsed: output hidden and the bar shrunk to a pill, so it stops covering the page.
+  const [collapsed, setCollapsed] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const anchorY = useRef(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      if (isAutoScrolling() || Math.abs(scrollY - anchorY.current) < 48) return;
+      setCollapsed(true);
+      inputRef.current?.blur();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const expand = () => {
+    anchorY.current = scrollY;
+    setCollapsed(false);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -29,7 +48,11 @@ export function Prompt() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const print = (...add: Line[]) => setLines((l) => [...l, ...add].slice(-MAX_LINES));
+  const print = (...add: Line[]) => {
+    setLines((l) => [...l, ...add].slice(-MAX_LINES));
+    setCollapsed(false);
+    window.dispatchEvent(new CustomEvent(COMMAND_EVENT, { detail: add }));
+  };
 
   const submit = () => {
     const input = value.trim();
@@ -78,27 +101,41 @@ export function Prompt() {
     }
   };
 
+  const showOutput = lines.length > 0 && !collapsed;
+
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center p-3 sm:bottom-4">
-      <div className="glass pointer-events-auto w-full max-w-xl overflow-hidden rounded-xl text-sm transition-colors focus-within:border-accent/40">
-        {lines.length > 0 && (
-          <div className="relative max-h-48 overflow-y-auto border-b border-line px-4 py-3" aria-live="polite">
-            <button
-              type="button"
-              onClick={() => setLines([])}
-              aria-label="Clear output"
-              className="absolute top-2 right-2 rounded p-1 text-faint hover:text-text"
-            >
-              <X size={14} />
-            </button>
-            {lines.map((l, i) => (
-              <p key={i} className={l.kind === "in" ? "text-faint" : "whitespace-pre-wrap text-muted"}>
-                {l.kind === "in" && <span className="text-accent">$ </span>}
-                {l.text}
-              </p>
-            ))}
+      <div
+        onClick={() => inputRef.current?.focus()}
+        data-state={collapsed && !focused ? "collapsed" : "open"}
+        className={`glass pointer-events-auto w-full overflow-hidden rounded-xl text-sm transition-[max-width,border-color] duration-500 ease-[var(--ease-out-expo)] focus-within:border-accent/40 ${
+          collapsed && !focused ? "max-w-[13rem] cursor-text" : "max-w-xl"
+        }`}
+      >
+        <div className={`grid transition-[grid-template-rows] duration-500 ease-[var(--ease-out-expo)] ${showOutput ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+          <div className="min-h-0 overflow-hidden">
+            <div className="relative max-h-48 overflow-y-auto border-b border-line px-4 py-3" aria-live="polite">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLines([]);
+                }}
+                aria-label="Clear output"
+                tabIndex={showOutput ? 0 : -1}
+                className="absolute top-2 right-2 rounded p-1 text-faint hover:text-text"
+              >
+                <X size={14} />
+              </button>
+              {lines.map((l, i) => (
+                <p key={i} className={l.kind === "in" ? "text-faint" : "whitespace-pre-wrap text-muted"}>
+                  {l.kind === "in" && <span className="text-accent">$ </span>}
+                  {l.text}
+                </p>
+              ))}
+            </div>
           </div>
-        )}
+        </div>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -110,7 +147,7 @@ export function Prompt() {
           <label htmlFor="prompt" className="sr-only">
             Command line. Type help for a list of commands.
           </label>
-          <span aria-hidden="true" className="hidden text-faint sm:inline">
+          <span aria-hidden="true" className="hidden shrink-0 text-faint sm:inline">
             ~ $
           </span>
           <input
@@ -119,14 +156,27 @@ export function Prompt() {
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={onKeyDown}
+            onFocus={() => {
+              setFocused(true);
+              expand();
+            }}
+            onBlur={() => setFocused(false)}
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
             enterKeyHint="go"
-            placeholder="type help, or press /"
+            placeholder={collapsed && !focused ? "command" : "type a command, try help"}
             className="min-w-0 flex-1 bg-transparent text-text caret-accent outline-none placeholder:text-faint focus-visible:outline-none"
           />
-          <kbd className="hidden rounded border border-line px-1.5 text-xs text-faint sm:inline">/</kbd>
+          {collapsed && !focused && lines.length > 0 && (
+            <span className="size-1.5 shrink-0 rounded-full bg-accent" aria-label="Output hidden" />
+          )}
+          <kbd
+            title="Press / anywhere to focus the command line"
+            className={`hidden shrink-0 rounded border border-line px-1.5 text-xs text-faint sm:inline ${focused ? "sm:hidden" : ""}`}
+          >
+            /
+          </kbd>
         </form>
       </div>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
@@ -16,15 +17,6 @@ const DEPTH = 0.6;
 const FALLOFF = 0.56;
 const FADE = 0.14;
 const GAP = 0.06;
-
-/** Each cover gets its own light: two soft blobs whose hues come from the slug. */
-function coverArt(slug: string): string {
-  let h = 0;
-  for (const c of slug) h = (h * 31 + c.charCodeAt(0)) % 360;
-  const a = `hsla(${(h + 150) % 360}, 90%, 65%, 0.35)`;
-  const b = `hsla(${(h + 210) % 360}, 90%, 60%, 0.22)`;
-  return `radial-gradient(120% 80% at 15% 10%, ${a}, transparent 60%), radial-gradient(90% 70% at 90% 100%, ${b}, transparent 65%)`;
-}
 
 const wrap = (i: number) => ((Math.round(i) % COUNT) + COUNT) % COUNT;
 
@@ -205,17 +197,28 @@ export function Projects() {
                 aria-current={i === selected}
                 onClick={() => goTo(i)}
                 className="glass-inset absolute top-0 left-1/2 flex h-full flex-col overflow-hidden rounded-2xl bg-bg-raised p-5 text-left shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)] will-change-transform"
-                style={{ width: "var(--cf-card)", backgroundImage: coverArt(p.slug) }}
+                style={{ width: "var(--cf-card)" }}
               >
-                <span className="flex justify-between text-xs text-faint">
-                  <span>{String(i + 1).padStart(2, "0")}</span>
-                  <span>{p.year}</span>
-                </span>
-                <span className="mt-auto text-xs text-accent">{p.kind}</span>
-                <span className="display mt-2 text-[clamp(1.6rem,3vw,2.2rem)]">{p.name}</span>
-                <span className="mt-3 flex items-center gap-2 border-t border-white/10 pt-3 text-xs text-muted">
+                {/* A real screenshot (or real terminal output) of the project; decorative, the name is in the label. */}
+                <Image
+                  src={`/covers/${p.slug}.webp`}
+                  alt=""
+                  width={600}
+                  height={750}
+                  sizes="(max-width: 666px) 200px, 300px"
+                  draggable={false}
+                  className="pointer-events-none absolute inset-0 size-full object-cover object-top"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,var(--color-bg)_22%,rgba(10,10,11,0.82)_42%,rgba(10,10,11,0.1)_70%,rgba(10,10,11,0.2))]"
+                />
+                <span className="relative mt-auto text-xs text-accent">{p.kind}</span>
+                <span className="display relative mt-2 text-[clamp(1.6rem,3vw,2.2rem)]">{p.name}</span>
+                <span className="relative mt-3 flex items-center gap-2 border-t border-white/10 pt-3 text-xs text-muted">
                   <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
                   {p.status}
+                  <span className="ml-auto text-faint">{p.year}</span>
                 </span>
               </button>
             ))}

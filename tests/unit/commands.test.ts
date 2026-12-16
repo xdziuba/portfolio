@@ -42,6 +42,15 @@ describe("runCommand", () => {
     if (action.type === "print") expect(action.lines[0]).toContain("no such project: nope");
   });
 
+  it.each(["/", "/help", "?"])("treats %s as help", (input) => {
+    expect(run(input).type).toBe("print");
+  });
+
+  it("accepts slash-prefixed commands", () => {
+    expect(run("/projects")).toEqual({ type: "goto", section: "projects" });
+    expect(run("/open lumashell")).toEqual({ type: "open", slug: "lumashell" });
+  });
+
   it("prints help", () => {
     const action = run("help");
     expect(action.type).toBe("print");

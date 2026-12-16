@@ -41,6 +41,26 @@ test.describe("page", () => {
     await expect(page.locator("#repos").getByText("LumaShell", { exact: true })).toBeAttached();
   });
 
+  test("shows a few repositories and reveals the rest on demand", async ({ page }) => {
+    await skipIntro(page);
+    await page.goto("/");
+    const more = page.locator("#more-repos");
+    const toggle = page.getByRole("button", { name: /ls -la --all/ });
+    await expect(more).toHaveJSProperty("inert", true);
+    await toggle.click();
+    await expect(page.getByRole("button", { name: /ls -la \| head/ })).toHaveAttribute("aria-expanded", "true");
+    await expect(more).toHaveJSProperty("inert", false);
+    await expect.poll(() => more.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(100);
+  });
+
+  test("project cards show their screenshots", async ({ page }) => {
+    await skipIntro(page);
+    await page.goto("/");
+    const cover = page.locator("#projects img").first();
+    await cover.scrollIntoViewIfNeeded();
+    await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+  });
+
   for (const width of [320, 768, 1440]) {
     test(`has no horizontal overflow at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -118,6 +138,20 @@ test.describe("prompt", () => {
     await expect(input).toHaveValue("open lumashell");
     await input.press("Enter");
     await expect(page.locator("#project-file").getByRole("heading", { name: "LumaShell" })).toBeVisible();
+  });
+
+  test("folds away when the visitor scrolls", async ({ page }) => {
+    await page.goto("/");
+    const input = page.getByLabel(/Command line/);
+    await input.fill("help");
+    await input.press("Enter");
+    const shell = page.locator("[data-state]").filter({ has: input });
+    await expect(shell).toHaveAttribute("data-state", "open");
+    await page.mouse.move(200, 200);
+    await page.mouse.wheel(0, 600);
+    await expect(shell).toHaveAttribute("data-state", "collapsed");
+    await page.keyboard.press("/");
+    await expect(shell).toHaveAttribute("data-state", "open");
   });
 
   test("answers an unknown command", async ({ page }) => {

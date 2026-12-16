@@ -8,7 +8,7 @@ export function SiteFooter() {
   const ticker = [...FOOTER.ticker, ...FOOTER.ticker];
 
   return (
-    <footer className="relative mt-16 overflow-hidden border-t border-line bg-[linear-gradient(to_bottom,rgba(10,10,11,0.6),var(--color-bg)_35%)] pb-36 sm:pb-28">
+    <footer className="relative mt-16 overflow-hidden border-t border-line pt-[max(3rem,3vw)] bg-[linear-gradient(to_bottom,rgba(10,10,11,0.6),var(--color-bg)_35%)] pb-36 sm:pb-28">
       <div className="-rotate-2 scale-105 border-y border-line bg-white/[0.02] py-4" aria-hidden="true">
         <div className="ticker-track flex w-max gap-10 text-sm tracking-[0.3em] text-muted uppercase">
           {ticker.map((t, i) => (

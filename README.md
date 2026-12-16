@@ -214,12 +214,28 @@ assets are reproducible:
 ```bash
 blender -b -P blender/build_scene.py -- "$PWD"              # GLB + Cycles render
 blender -b -P blender/build_scene.py -- "$PWD" --no-render  # GLB only
+blender -b -P blender/build_scene.py -- "$PWD" --preview    # GLB + quick low-sample still
 ```
 
-It writes `public/models/monolith.glb` (~150 KB, ~45 KB gzipped; no Draco, whose
-decoder would outweigh the mesh) and `blender/out/scene.png`, which is converted to
-`public/renders/scene.webp` for the static fallback. The R3F scene looks objects up
-by name (`Monolith`, `Screen`, `Cursor`, `Line_*`, `Key_*`), so keep those stable.
+The terminal is an aluminium frame with the screen opening cut in, a recessed
+screen and a front glass pane. The keycaps are lofted between two rounded
+rectangles (tapered sides), with a cylindrical dish, a hollow underside with a
+cross stem, and a raised legend. It writes `public/models/monolith.glb` (no
+texture coordinates and no Draco: ~250 KB gzipped) and `blender/out/scene.png`,
+which is converted to `public/renders/scene.webp` for the static fallback. The
+R3F scene looks objects up by name (`Screen`, `Key_<n>`), so keep those stable.
+
+On the web the screen is a canvas texture (`scene/screen-texture.ts`): it types the
+launch command, then mirrors whatever is run in the page's command line. Hovered
+keycaps lift toward the camera and light up.
+
+## Project covers
+
+`public/covers/<slug>.webp` (600×750) are real captures: Prism's AI panel from its
+own screenshot evidence, LumaShell and What2Buy run locally and captured with
+Playwright, Ayot Player from its smoke-test screenshots. The two projects without
+a GUI show real terminal output: the robot simulator's `/sim map`, and the
+LightROM flashing commands with the stock-vs-ROM differences from its README.
 
 ## Notable implementation details
 
@@ -230,8 +246,11 @@ ever sees content hidden. The intro reads that attribute through
 is server-rendered underneath, so crawlers and no-JS visitors get the full page.
 
 **3D scene.** Loaded with `next/dynamic` only after the intro finishes. Lit with
-drei `Lightformer`s, so no HDRI is fetched from a CDN. Glass uses three's native
-transmission (one shared pass) from the GLB's `KHR_materials_transmission`. It
+drei `Lightformer`s, so no HDRI is fetched from a CDN. Keycap glass uses three's
+native transmission; the canvas clears to the page colour, because with a
+transparent clear three fills the transmission buffer with half-white and every
+glass surface turns milky. The thin front pane is plain alpha instead, which
+keeps the screen text sharp. It
 fades to an ambient 30% once panels sit over it. Phones, reduced motion, and
 machines where WebGL would run in software (`failIfMajorPerformanceCaveat`) get the
 Cycles render instead: compiling the glass shaders in software blocks the main
