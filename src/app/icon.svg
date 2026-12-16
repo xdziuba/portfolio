@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="6" fill="#080a11"/>
-  <path d="M4 20 H10 L12.5 20 L14.5 9.5 L17 24 L19 16 H21" stroke="url(#g)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M23.5 13.5 V22.5" stroke="#7fe9ff" stroke-opacity="0.9" stroke-width="1.8" stroke-linecap="round"/>
-  <path d="M26.5 15.5 V20.5" stroke="#5b85ff" stroke-opacity="0.75" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="8" fill="#0c0e0f"/>
+  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="8" fill="url(#glow)"/>
+  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="8" stroke="#7cffc4" stroke-opacity="0.28" stroke-width="1.5"/>
+  <path d="M8.5 10.5 L14 16 L8.5 21.5" stroke="#7cffc4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="16" y="19.4" width="8.5" height="2.8" rx="1.4" fill="#7cffc4"/>
   <defs>
-    <linearGradient id="g" x1="4" y1="16" x2="21" y2="16" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#5b85ff"/>
-      <stop offset="0.55" stop-color="#2fd3f5"/>
-      <stop offset="1" stop-color="#7fe9ff"/>
-    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(9 7) rotate(50) scale(26)">
+      <stop stop-color="#7cffc4" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#7cffc4" stop-opacity="0"/>
+    </radialGradient>
   </defs>
 </svg>

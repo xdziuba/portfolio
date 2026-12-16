@@ -262,6 +262,12 @@ sets `from` states, so a failure leaves content visible. In-page anchors and the
 prompt scroll with GSAP ScrollTo rather than CSS `scroll-behavior: smooth`, which
 fights per-frame scroll updates.
 
+**Text and cards.** Section headings rise word by word out of a mask (GSAP
+SplitText); paragraphs marked `data-typewrite` type themselves out with a block
+cursor, sibling paragraphs taking turns. Both put the plain text back when done,
+and SplitText's aria handling keeps the accessible text whole while split.
+`data-tilt` cards lift and lean toward the pointer with a moving glare.
+
 **Glass.** One `.glass` surface (tint, blur, specular rim, hairline border) and a
 `.glass-inset` for surfaces inside it, never two stacked blurs. Without
 `backdrop-filter` it falls back to an opaque panel.

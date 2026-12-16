@@ -53,6 +53,17 @@ test.describe("page", () => {
     await expect.poll(() => more.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(100);
   });
 
+  test("typed paragraphs and split headings end as plain text", async ({ page }) => {
+    await skipIntro(page);
+    await page.goto("/");
+    const about = page.locator("#about");
+    await about.scrollIntoViewIfNeeded();
+    const first = about.locator("[data-typewrite]").first();
+    await expect(first).toContainText("Most of my time goes to the parts that connect things");
+    await expect(about.locator(".tw-char, .tw-cursor, .split-word")).toHaveCount(0, { timeout: 10_000 });
+    await expect(about.getByRole("heading", { name: "How I work" })).toBeVisible();
+  });
+
   test("project cards show their screenshots", async ({ page }) => {
     await skipIntro(page);
     await page.goto("/");

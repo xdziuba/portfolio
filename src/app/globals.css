@@ -150,6 +150,88 @@ body {
   animation: ticker 40s linear infinite;
 }
 
+/* ------------------------------------------------------- text motion -- */
+
+/* Split heading words keep the vertical gradient (each word paints its own copy). */
+.display .split-word {
+  background: inherit;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em;
+}
+
+/* The typing cursor rides inside the last typed character, out of the text flow. */
+.tw-cursor {
+  position: absolute;
+  top: 0.12em;
+  left: 100%;
+  width: 0.5em;
+  height: 1.1em;
+  margin-left: 1px;
+  background: var(--color-accent);
+  box-shadow: 0 0 10px rgba(124, 255, 196, 0.55);
+  animation: blink 1.06s steps(1) infinite;
+}
+
+/* -------------------------------------------------------------- tilt -- */
+
+/* Perspective on the parent, so neighbouring cards share one vanishing point. */
+:has(> .tilt) {
+  perspective: 1000px;
+}
+
+.tilt {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+  --glare: 0;
+  --mx: 50%;
+  --my: 50%;
+}
+
+.tilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--glare);
+  background: radial-gradient(28rem circle at var(--mx) var(--my), rgba(124, 255, 196, 0.1), rgba(255, 255, 255, 0.03) 35%, transparent 60%);
+  box-shadow: inset 0 0 0 1px rgba(124, 255, 196, calc(var(--glare) * 0.18));
+}
+
+/* --------------------------------------------------------- scrollbar -- */
+
+/* Chrome and Safari: a slim mint pill floating on the page colour. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid var(--color-bg);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(124, 255, 196, 0.45), rgba(124, 255, 196, 0.18));
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}
+::-webkit-scrollbar-corner {
+  background: var(--color-bg);
+}
+
+/* Firefox has no pseudo-elements; Chrome ignores the ones above once these are set,
+   so they only apply where the pseudo-elements don't exist. */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(124, 255, 196, 0.4) transparent;
+  }
+}
+
 /* ------------------------------------------------------ reduced motion -- */
 
 @media (prefers-reduced-motion: reduce) {

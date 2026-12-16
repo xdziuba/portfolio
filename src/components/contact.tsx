@@ -53,7 +53,9 @@ export function ContactForm() {
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
-      <p className="font-sans text-lg leading-relaxed text-muted">{CONTACT.lede}</p>
+      <p data-typewrite className="font-sans text-lg leading-relaxed text-muted">
+        {CONTACT.lede}
+      </p>
 
       <form action={action} noValidate className="glass-inset rounded-2xl p-5 sm:p-6">
         {line("name", "text", "name")}

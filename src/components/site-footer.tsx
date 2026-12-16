@@ -28,7 +28,9 @@ export function SiteFooter() {
       </span>
 
       <div className="relative px-[var(--gutter)] pt-24 text-center">
-        <p className="display text-[clamp(2.75rem,9vw,7rem)]">{FOOTER.headline}</p>
+        <p data-reveal="title" className="display text-[clamp(2.75rem,9vw,7rem)]">
+          {FOOTER.headline}
+        </p>
 
         <div className="mt-12 flex flex-wrap justify-center gap-3">
           <a href="#contact" data-magnetic className="pill pill-primary">
