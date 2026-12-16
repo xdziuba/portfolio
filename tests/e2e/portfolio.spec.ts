@@ -177,6 +177,17 @@ test.describe("prompt", () => {
 test.describe("contact form", () => {
   test.beforeEach(async ({ page }) => skipIntro(page));
 
+  test("reads the message back as a draft and counts what is ready", async ({ page }) => {
+    await page.goto("/#contact");
+    const contact = page.locator("#contact");
+    await expect(contact.getByText("0/3 ready")).toBeVisible();
+    await contact.getByLabel("name:").fill("Anna");
+    await contact.getByLabel("email:").fill("anna@example.com");
+    await contact.getByLabel("message:").fill("Hello from the test suite");
+    await expect(contact.getByText("3/3 ready")).toBeVisible();
+    await expect(contact.getByText("25/5000")).toBeVisible();
+  });
+
   test("reports errors next to the fields and keeps what was typed", async ({ page }) => {
     await page.goto("/#contact");
     await page.getByLabel("name:").fill("Test");

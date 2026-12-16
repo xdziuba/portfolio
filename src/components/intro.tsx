@@ -58,6 +58,13 @@ export function Intro({ repoCount, latest, live }: Props) {
         markReady();
       };
 
+      // Measured up front: the page is laid out (only visibility-hidden) and cannot scroll
+      // under the overlay. The line of light is born at the hero panel's exact width, so it
+      // only has to open vertically into the panel, instead of overshooting and shrinking.
+      const hero = document.getElementById("hero-panel")?.getBoundingClientRect();
+      const onScreen = Boolean(hero && hero.top < innerHeight && hero.bottom > 0);
+      if (hero && onScreen) gsap.set(frame, { left: hero.left, width: hero.width });
+
       const tl = gsap.timeline({ onComplete: finish, defaults: { ease: "power3.out" } });
 
       tl.to(typed, {
@@ -76,18 +83,13 @@ export function Intro({ repoCount, latest, live }: Props) {
         .set(el.querySelector("[data-term]"), { autoAlpha: 0 })
         .fromTo(frame, { autoAlpha: 1, scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "expo.out" }, "<");
 
-      // Open the line into the hero panel's rectangle. Measured now: the page is
-      // laid out (only visibility-hidden) and cannot scroll under the overlay.
-      const hero = document.getElementById("hero-panel")?.getBoundingClientRect();
-      const onScreen = Boolean(hero && hero.top < innerHeight && hero.bottom > 0);
+      // Open the line into the hero panel's rectangle.
       tl.call(() => {
         document.documentElement.dataset.intro = "revealing";
       });
       if (hero && onScreen) {
         tl.to(frame, {
           top: hero.top,
-          left: hero.left,
-          width: hero.width,
           height: hero.height,
           borderRadius: 14,
           backgroundColor: "rgba(124,255,196,0)",
