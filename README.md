@@ -54,7 +54,7 @@ them.
 | `GOOGLE_SITE_VERIFICATION` | Search Console "HTML tag" check, read at build time | The tag is left out |
 | `RESEND_API_KEY` | Delivering contact-form messages | Form validates input, then reports it is not configured |
 | `CONTACT_TO_EMAIL` | Where messages are delivered | As above |
-| `CONTACT_FROM_EMAIL` | Verified sender address | Defaults to Resend's onboarding sender |
+| `CONTACT_FROM_EMAIL` | Verified sender address; also turns on the confirmation email to the sender | Defaults to Resend's onboarding sender |
 | `GITHUB_TOKEN` | Higher GitHub API rate limit | Unauthenticated requests (60/h), which hourly ISR stays well inside |
 
 No secret is ever exposed to the browser. Only `NEXT_PUBLIC_SITE_URL` is public,
@@ -273,9 +273,10 @@ and SplitText's aria handling keeps the accessible text whole while split.
 `.glass-inset` for surfaces inside it, never two stacked blurs. Without
 `backdrop-filter` it falls back to an opaque panel.
 
-**Contact form.** The Server Action (`src/lib/actions/contact.ts`) is unchanged:
-zod validation, honeypot, Resend delivery, error keys resolved on the client. The
-fields are controlled, so a validation error no longer wipes what was typed.
+**Contact form.** The Server Action (`src/lib/actions/contact.ts`) does zod
+validation, honeypot and Resend delivery, with error keys resolved on the client.
+With a verified sender it also confirms receipt to the visitor, in fixed text that
+never repeats what they typed, so the form cannot be used to relay spam. The fields are controlled, so a validation error no longer wipes what was typed.
 
 ## Tests
 

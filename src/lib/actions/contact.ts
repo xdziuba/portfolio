@@ -3,6 +3,7 @@
 import { Resend } from "resend";
 import { z } from "zod";
 import type { ContactErrorKey, ContactState } from "@/lib/contact-state";
+import { CONTACT } from "@/content/site";
 
 /**
  * Contact form Server Action.
@@ -63,8 +64,10 @@ export async function submitContact(
 
   const { name, email, message } = parsed.data;
 
+  const resend = new Resend(apiKey);
+
   try {
-    const { error } = await new Resend(apiKey).emails.send({
+    const { error } = await resend.emails.send({
       from,
       to: [to],
       replyTo: email,
@@ -77,6 +80,19 @@ export async function submitContact(
     }
   } catch {
     return { status: "error", messageKey: "sendFailed" };
+  }
+
+  // Confirmation to the sender. Resend's onboarding sender can only write to the account
+  // owner, so this needs a verified CONTACT_FROM_EMAIL. Anyone can type anyone's address
+  // here, so the text is fixed: echoing the name or message would make it a spam relay.
+  // The message itself is already delivered, so a failure here is logged, not shown.
+  if (process.env.CONTACT_FROM_EMAIL) {
+    try {
+      const { error } = await resend.emails.send({ from, to: [email], ...CONTACT.confirmation });
+      if (error) console.error("contact confirmation not sent:", error.name);
+    } catch {
+      console.error("contact confirmation not sent");
+    }
   }
 
   return { status: "ok", messageKey: "sent" };

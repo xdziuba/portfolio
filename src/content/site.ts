@@ -103,6 +103,16 @@ export const CONTACT = {
     sendFailed: "error: sending failed. Try again in a moment",
     sent: "ok: message delivered. I will reply by email",
   } satisfies Record<ContactMessageKey, string>,
+  /** Sent to whoever used the form. Fixed text on purpose, see lib/actions/contact.ts. */
+  confirmation: {
+    subject: "I got your message",
+    text: [
+      "Hi,",
+      "Thanks for writing through the form on my portfolio. Your message reached me and I will reply from my own address.",
+      "This confirmation is automatic and nobody reads replies to it. If you did not use the form, someone typed your address by mistake and you can ignore this email.",
+      "Paweł Dziuba",
+    ].join("\n\n"),
+  },
 } as const;
 
 export const FOOTER = {
