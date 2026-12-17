@@ -276,7 +276,9 @@ and SplitText's aria handling keeps the accessible text whole while split.
 **Contact form.** The Server Action (`src/lib/actions/contact.ts`) does zod
 validation, honeypot and Resend delivery, with error keys resolved on the client.
 With a verified sender it also confirms receipt to the visitor, in fixed text that
-never repeats what they typed, so the form cannot be used to relay spam. The fields are controlled, so a validation error no longer wipes what was typed.
+never repeats what they typed, so the form cannot be used to relay spam. The
+HTML version is `src/lib/confirmation-email.ts`; its banner is `public/email/banner.png`,
+loaded from the live site. The fields are controlled, so a validation error no longer wipes what was typed.
 
 ## Tests
 

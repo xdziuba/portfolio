@@ -3,7 +3,7 @@
 import { Resend } from "resend";
 import { z } from "zod";
 import type { ContactErrorKey, ContactState } from "@/lib/contact-state";
-import { CONTACT } from "@/content/site";
+import { confirmationEmail } from "@/lib/confirmation-email";
 
 /**
  * Contact form Server Action.
@@ -88,7 +88,7 @@ export async function submitContact(
   // The message itself is already delivered, so a failure here is logged, not shown.
   if (process.env.CONTACT_FROM_EMAIL) {
     try {
-      const { error } = await resend.emails.send({ from, to: [email], ...CONTACT.confirmation });
+      const { error } = await resend.emails.send({ from, to: [email], ...confirmationEmail() });
       if (error) console.error("contact confirmation not sent:", error.name);
     } catch {
       console.error("contact confirmation not sent");

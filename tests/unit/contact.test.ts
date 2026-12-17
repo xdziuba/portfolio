@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CONTACT_INITIAL_STATE } from "@/lib/contact-state";
 
@@ -41,6 +42,16 @@ describe("submitContact", () => {
   it("never puts visitor text or the owner's address in the confirmation", async () => {
     await submit();
     expect(JSON.stringify(send.mock.calls[1]![0])).not.toMatch(/spam\.example|owner@example\.com/);
+  });
+
+  it("sends the confirmation as HTML and text, with a banner that exists", async () => {
+    await submit();
+    const { html, text } = send.mock.calls[1]![0];
+    expect(text).toContain("Your message reached me");
+    expect(html).toContain("Your message reached me");
+    for (const [, url] of html.matchAll(/(?:src|href)="([^"]+)"/g)) expect(url).toMatch(/^https?:\/\//);
+    const banner = new URL(html.match(/<img src="([^"]+)"/)[1]).pathname;
+    expect(existsSync(`public${banner}`)).toBe(true);
   });
 
   it("sends no confirmation from the onboarding sender", async () => {
