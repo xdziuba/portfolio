@@ -151,6 +151,28 @@ test.describe("prompt", () => {
     await expect(page.locator("#project-file").getByRole("heading", { name: "LumaShell" })).toBeVisible();
   });
 
+  test("stays open when the browser itself scrolls to the focused field", async ({ page }) => {
+    await page.goto("/");
+    const input = page.getByLabel(/Command line/);
+    const bar = page.locator("[data-state]").filter({ has: input });
+    await page.mouse.move(200, 200);
+    // The listener exists once the page has hydrated; keep scrolling until it takes.
+    await expect(async () => {
+      await page.mouse.wheel(0, 300);
+      await expect(bar).toHaveAttribute("data-state", "collapsed", { timeout: 300 });
+    }).toPass();
+    await input.click();
+    // What phones do to make room for the on-screen keyboard.
+    await page.evaluate(() => window.scrollBy({ top: 200, behavior: "instant" }));
+    await page.waitForTimeout(300);
+    await expect(bar).toHaveAttribute("data-state", "open");
+    await expect(input).toBeFocused();
+    // The visitor's own scroll still folds it.
+    await page.mouse.move(200, 200);
+    await page.mouse.wheel(0, 300);
+    await expect(bar).toHaveAttribute("data-state", "collapsed");
+  });
+
   test("folds away when the visitor scrolls", async ({ page }) => {
     await page.goto("/");
     const input = page.getByLabel(/Command line/);

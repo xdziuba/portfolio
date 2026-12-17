@@ -13,6 +13,7 @@ const MAX_LINES = 8;
 /** A real command line pinned to the bottom of the viewport. Press / anywhere to focus it. */
 export function Prompt() {
   const inputRef = useRef<HTMLInputElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const [value, setValue] = useState("");
   const [lines, setLines] = useState<Line[]>([]);
   const past = useRef<string[]>([]);
@@ -24,12 +25,22 @@ export function Prompt() {
 
   useEffect(() => {
     const onScroll = () => {
+      // While the field has focus the browser scrolls too, e.g. to make room for a phone's
+      // keyboard. Only the visitor's own gesture (below) may take the focus away.
+      if (document.activeElement === inputRef.current) return;
       if (isAutoScrolling() || Math.abs(scrollY - anchorY.current) < 48) return;
       setCollapsed(true);
-      inputRef.current?.blur();
     };
+    const onGesture = (e: Event) => {
+      if (!barRef.current?.contains(e.target as Node)) inputRef.current?.blur();
+    };
+    const gestures = ["wheel", "touchmove", "pointerdown"];
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    gestures.forEach((g) => window.addEventListener(g, onGesture, { passive: true }));
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      gestures.forEach((g) => window.removeEventListener(g, onGesture));
+    };
   }, []);
 
   const expand = () => {
@@ -106,6 +117,7 @@ export function Prompt() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center p-3 sm:bottom-4">
       <div
+        ref={barRef}
         onClick={() => inputRef.current?.focus()}
         data-state={collapsed && !focused ? "collapsed" : "open"}
         className={`glass pointer-events-auto w-full overflow-hidden rounded-xl text-sm transition-[max-width,border-color] duration-500 ease-[var(--ease-out-expo)] focus-within:border-accent/40 ${
@@ -166,7 +178,7 @@ export function Prompt() {
             spellCheck={false}
             enterKeyHint="go"
             placeholder={collapsed && !focused ? "command" : "type a command, try help"}
-            className="min-w-0 flex-1 bg-transparent text-text caret-accent outline-none placeholder:text-faint focus-visible:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-base text-text sm:text-sm caret-accent outline-none placeholder:text-faint focus-visible:outline-none"
           />
           {collapsed && !focused && lines.length > 0 && (
             <span className="size-1.5 shrink-0 rounded-full bg-accent" aria-label="Output hidden" />
