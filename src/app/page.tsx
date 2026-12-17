@@ -21,10 +21,30 @@ function StructuredData() {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebSite",
+        "@id": `${SITE.url}/#website`,
+        name: SITE.name,
+        url: `${SITE.url}/`,
+        inLanguage: "en",
+      },
+      {
+        "@type": "ProfilePage",
+        "@id": `${SITE.url}/#page`,
+        name: META.title,
+        description: META.description,
+        url: `${SITE.url}/`,
+        inLanguage: "en",
+        isPartOf: { "@id": `${SITE.url}/#website` },
+        mainEntity: { "@id": `${SITE.url}/#person` },
+      },
+      {
         "@type": "Person",
         "@id": `${SITE.url}/#person`,
         name: PROFILE.name,
-        url: SITE.url,
+        // How people type it without Polish letters, and the GitHub handle.
+        alternateName: ["Pawel Dziuba", PROFILE.handle],
+        description: META.description,
+        url: `${SITE.url}/`,
         jobTitle: META.role,
         sameAs: [PROFILE.githubUrl, PROFILE.instagramUrl],
       },

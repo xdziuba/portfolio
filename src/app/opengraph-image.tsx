@@ -1,10 +1,10 @@
 import { ImageResponse } from "next/og";
-import { HERO, META } from "@/content/site";
+import { HERO } from "@/content/site";
 
 /** Satori supports flexbox only and no external fonts without loading them; keep it to boxes. */
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = META.description;
+export const alt = `${HERO.name}, ${HERO.role}`;
 
 export default function Image() {
   return new ImageResponse(

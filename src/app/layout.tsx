@@ -21,7 +21,9 @@ export const metadata: Metadata = {
     locale: "en_US",
   },
   twitter: { card: "summary_large_image", title: META.title, description: META.description },
-  robots: { index: true, follow: true },
+  robots: { index: true, follow: true, googleBot: { "max-image-preview": "large", "max-snippet": -1 } },
+  // Search Console's "HTML tag" method; the tag is left out while the variable is unset.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
 };
 
 export const viewport: Viewport = {
@@ -32,8 +34,10 @@ export const viewport: Viewport = {
 /**
  * Runs before first paint: marks the intro as pending only for a first visit
  * with motion allowed and JS on, so nobody else ever sees content hidden.
+ * Crawlers skip it too: they render with an empty sessionStorage every time, and
+ * could capture the page while the intro still covers it.
  */
-const introGate = `try{if(!sessionStorage.getItem(${JSON.stringify(INTRO_KEY)})&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="pending"}catch(e){}`;
+const introGate = `try{if(!sessionStorage.getItem(${JSON.stringify(INTRO_KEY)})&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!/bot|crawler|spider/i.test(navigator.userAgent))document.documentElement.dataset.intro="pending"}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

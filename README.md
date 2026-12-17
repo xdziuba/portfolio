@@ -51,6 +51,7 @@ them.
 | Variable | Needed for | Behaviour when unset |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL, Open Graph, sitemap, robots | Falls back to Vercel's production domain, then `http://localhost:3000` |
+| `GOOGLE_SITE_VERIFICATION` | Search Console "HTML tag" check, read at build time | The tag is left out |
 | `RESEND_API_KEY` | Delivering contact-form messages | Form validates input, then reports it is not configured |
 | `CONTACT_TO_EMAIL` | Where messages are delivered | As above |
 | `CONTACT_FROM_EMAIL` | Verified sender address | Defaults to Resend's onboarding sender |

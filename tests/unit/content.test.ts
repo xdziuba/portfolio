@@ -48,6 +48,11 @@ describe("stack evidence", () => {
 });
 
 describe("copy", () => {
+  it("keeps the search snippet short enough not to be cut", () => {
+    expect(SITE_COPY.META.title.length).toBeLessThanOrEqual(60);
+    expect(SITE_COPY.META.description.length).toBeLessThanOrEqual(160);
+  });
+
   const all = [...strings(SITE_COPY), ...strings(FEATURED)];
 
   it("contains no emoji (icons come from Phosphor)", () => {

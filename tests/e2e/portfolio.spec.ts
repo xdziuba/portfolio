@@ -174,6 +174,32 @@ test.describe("prompt", () => {
   });
 });
 
+test.describe("search engines", () => {
+  test("get every project, valid structured data and a sitemap without running JS", async ({ request }) => {
+    const html = await (await request.get("/")).text();
+    for (const name of ["Prism Browser", "LumaShell"]) expect(html).toMatch(new RegExp(`<h3[^>]*>${name}</h3>`));
+    expect(html.match(/cat ~\/projects\//g)?.length).toBeGreaterThanOrEqual(6);
+
+    const jsonLd = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1]!);
+    const nodes: Record<string, unknown>[] = jsonLd["@graph"];
+    const ids = new Set(nodes.map((n) => n["@id"]));
+    const page = nodes.find((n) => n["@type"] === "ProfilePage")!;
+    expect(ids).toContain((page.mainEntity as { "@id": string })["@id"]);
+
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)![1]!;
+    expect(await (await request.get("/sitemap.xml")).text()).toContain(`<loc>${canonical.replace(/\/$/, "")}/</loc>`);
+    expect(await (await request.get("/robots.txt")).text()).toContain("/sitemap.xml");
+  });
+
+  test("see the page straight away, without the intro", async ({ browser }) => {
+    const page = await browser.newPage({ userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" });
+    await page.goto("/");
+    await expect(page.locator("#intro")).toHaveCount(0);
+    await expect(page.locator("h1")).toBeVisible();
+    await page.close();
+  });
+});
+
 test.describe("contact form", () => {
   test.beforeEach(async ({ page }) => skipIntro(page));
 

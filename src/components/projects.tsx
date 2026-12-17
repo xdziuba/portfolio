@@ -118,9 +118,9 @@ export function Projects() {
     () => {
       if (reduce) return;
       gsap.fromTo(
-        "[data-detail]",
+        ":scope > :not([hidden]) [data-detail]",
         { autoAlpha: 0, y: 14, filter: "blur(4px)" },
-        { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.55, stagger: 0.05, ease: "expo.out" },
+        { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.55, stagger: 0.05, ease: "expo.out", overwrite: true },
       );
     },
     { scope: detailRef, dependencies: [selected, reduce], revertOnUpdate: false },
@@ -160,8 +160,6 @@ export function Projects() {
     }
     settle(Math.round(pos.current + Math.max(-2, Math.min(2, d.v * 0.18))));
   };
-
-  const project = FEATURED[selected]!;
 
   return (
     <div>
@@ -247,14 +245,19 @@ export function Projects() {
         </div>
       </div>
 
-      <ProjectFile project={project} ref={detailRef} />
+      {/* Every project is in the HTML, so search engines can read all of them, not just the open one. */}
+      <div ref={detailRef} id="project-file" aria-live="polite" className="glass-inset mt-10 rounded-2xl p-5 sm:p-8">
+        {FEATURED.map((p, i) => (
+          <ProjectFile key={p.slug} project={p} hidden={i !== selected} />
+        ))}
+      </div>
     </div>
   );
 }
 
-function ProjectFile({ project, ref }: { project: Project; ref: React.Ref<HTMLDivElement> }) {
+function ProjectFile({ project, hidden }: { project: Project; hidden: boolean }) {
   return (
-    <div ref={ref} id="project-file" aria-live="polite" className="glass-inset mt-10 rounded-2xl p-5 sm:p-8">
+    <div hidden={hidden}>
       <p data-detail className="text-xs text-faint">
         <span className="text-accent">$</span> cat ~/projects/{project.slug}/README.md
       </p>

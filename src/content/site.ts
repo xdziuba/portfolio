@@ -5,7 +5,7 @@ import type { ContactErrorKey, ContactMessageKey } from "@/lib/contact-state";
 export const META = {
   title: "Paweł Dziuba · Full-stack developer",
   description:
-    "Junior full-stack developer building web apps, desktop and TV software, and AI integrations that stay inside clear limits. Projects in TypeScript, Python, Java and C#.",
+    "Paweł Dziuba, junior full-stack developer. Web apps, desktop and Android TV software, and AI integrations in TypeScript, Python, Java and C#.",
   role: "Junior Full-stack AI Developer",
 } as const;
 
